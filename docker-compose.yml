@@ -1,0 +1,23 @@
+services:
+  data-generator:
+    build: .
+    container_name: uv-weather-data-generator
+    environment:
+      - TZ=Asia/Seoul
+    volumes:
+      - .:/app
+      - ./data:/app/data
+    restart: unless-stopped
+
+  web:
+    image: nginx:1.27-alpine
+    container_name: uv-weather-nginx
+    ports:
+      - "127.0.0.1:8080:80"
+    volumes:
+      - ./index.html:/usr/share/nginx/html/index.html:ro
+      - ./kr.svg:/usr/share/nginx/html/kr.svg:ro
+      - ./data:/usr/share/nginx/html/data:ro
+    depends_on:
+      - data-generator
+    restart: unless-stopped
